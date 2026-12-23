@@ -90,7 +90,7 @@ func startCaptchaServer(t *testing.T) *grpc.Server {
 	t.Helper()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
-	t.Setenv("APP_CAPTCHA_SERVICE_URL", listener.Addr().String())
+	t.Setenv("CAPTCHA_SERVICE_URL", listener.Addr().String())
 
 	result := grpc.NewServer()
 	captcha.RegisterCaptchaServiceServer(result, captchaServer{})

@@ -51,7 +51,6 @@ func setEnv(t *testing.T, httpAddress, grpcAddress string) {
 		"GRPC_ADDRESS": grpcAddress,
 		"CONTEXT_PATH": "/api",
 
-		"APP_CAPTCHA_SERVICE_URL":        "127.0.0.1:1",
 		"APP_CONFIRMATION_WEB_URL":       "http://localhost:5173",
 		"APP_CONFIRMATION_PATH":          "/confirm?token=",
 		"APP_SIGN_UP_MAIL_CONFIRMATION":  "true",
@@ -59,6 +58,8 @@ func setEnv(t *testing.T, httpAddress, grpcAddress string) {
 		"APP_PASSWORD_LENGTH":            "8",
 		"APP_MANDATORY_USER_ATTRIBUTES":  "",
 		"APP_MANDATORY_USER_AUTHORITIES": "customer",
+
+		"CAPTCHA_SERVICE_URL": "127.0.0.1:1",
 
 		"CORS_ALLOWED_ORIGINS":   "http://localhost:5173",
 		"CORS_ALLOWED_METHODS":   "GET,POST,PUT,PATCH,DELETE",

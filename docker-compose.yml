@@ -31,6 +31,8 @@ services:
       - MAIL_RESET_PASSWORD_MAIL_SUBJECT=Reset Password Confirmation
       - MAIL_RESET_PASSWORD_MAIL_TEMPLATE_URL=file:///app/templates/reset_password.html
 
+      - CAPTCHA_SERVICE_URL=captcha-service:50052
+
       - SECURITY_READ_AUTHORITIES=manager,employee
       - SECURITY_WRITE_AUTHORITIES=admin
       - SECURITY_DEFAULT_USERNAME=simple@auth.org
@@ -50,7 +52,6 @@ services:
       - CORS_ALLOW_CREDENTIALS=true
       - CORS_MAX_AGE=12
 
-      - APP_CAPTCHA_SERVICE_URL=captcha-service:50052
       - APP_CONFIRMATION_WEB_URL=http://localhost:3000
       - APP_CONFIRMATION_PATH=/confirm?token=
       - APP_SIGN_UP_MAIL_CONFIRMATION=true

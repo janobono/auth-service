@@ -18,6 +18,7 @@ type ServerConfig struct {
 	ContextPath    string
 	DbConfig       *DbConfig
 	MailConfig     *MailConfig
+	CaptchaConfig  *CaptchaConfig
 	SecurityConfig *SecurityConfig
 	CorsConfig     *CorsConfig
 	AppConfig      *AppConfig
@@ -45,6 +46,11 @@ type MailConfig struct {
 	ResetPasswordMailTemplateUrl string
 }
 
+// CaptchaConfig is the connection to captcha-service.
+type CaptchaConfig struct {
+	ServiceUrl string // host:port of its gRPC interface
+}
+
 type SecurityConfig struct {
 	ReadAuthorities          []string
 	WriteAuthorities         []string
@@ -69,7 +75,6 @@ type CorsConfig struct {
 }
 
 type AppConfig struct {
-	CaptchaServiceUrl             string
 	ConfirmationWebUrl            string
 	ConfirmationPath              string
 	SignUpConfirmationMailEnabled bool
@@ -113,6 +118,9 @@ func InitConfig() *ServerConfig {
 			ResetPasswordMailSubject:     Env("MAIL_RESET_PASSWORD_MAIL_SUBJECT"),
 			ResetPasswordMailTemplateUrl: Env("MAIL_RESET_PASSWORD_MAIL_TEMPLATE_URL"),
 		},
+		CaptchaConfig: &CaptchaConfig{
+			ServiceUrl: Env("CAPTCHA_SERVICE_URL"),
+		},
 		SecurityConfig: &SecurityConfig{
 			ReadAuthorities:          EnvSlice("SECURITY_READ_AUTHORITIES"),
 			WriteAuthorities:         EnvSlice("SECURITY_WRITE_AUTHORITIES"),
@@ -135,7 +143,6 @@ func InitConfig() *ServerConfig {
 			MaxAge:           time.Duration(EnvInt("CORS_MAX_AGE")) * time.Hour,
 		},
 		AppConfig: &AppConfig{
-			CaptchaServiceUrl:             Env("APP_CAPTCHA_SERVICE_URL"),
 			ConfirmationWebUrl:            Env("APP_CONFIRMATION_WEB_URL"),
 			ConfirmationPath:              Env("APP_CONFIRMATION_PATH"),
 			SignUpConfirmationMailEnabled: EnvBool("APP_SIGN_UP_MAIL_CONFIRMATION"),

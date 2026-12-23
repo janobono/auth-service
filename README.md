@@ -175,6 +175,8 @@ To start the service locally, follow these steps:
    MAIL_RESET_PASSWORD_MAIL_SUBJECT=Reset Password Confirmation
    MAIL_RESET_PASSWORD_MAIL_TEMPLATE_URL=file://templates/reset_password.html
 
+   CAPTCHA_SERVICE_URL=localhost:50053
+
    SECURITY_READ_AUTHORITIES=manager,employee
    SECURITY_WRITE_AUTHORITIES=admin
    SECURITY_DEFAULT_USERNAME=simple@auth.org
@@ -194,7 +196,6 @@ To start the service locally, follow these steps:
    CORS_ALLOW_CREDENTIALS=true
    CORS_MAX_AGE=12
 
-   APP_CAPTCHA_SERVICE_URL=localhost:50053
    APP_CONFIRMATION_WEB_URL=http://localhost:3000
    APP_CONFIRMATION_PATH=/confirm?token=
    APP_SIGN_UP_MAIL_CONFIRMATION=true
@@ -238,6 +239,8 @@ All variables are required unless marked optional.
 | MAIL_RESET_PASSWORD_MAIL_SUBJECT      | Reset Password Confirmation                                    | Subject of the password reset mail                                                   |
 | MAIL_RESET_PASSWORD_MAIL_TEMPLATE_URL | file://templates/reset_password.html                           | Template of the password reset mail                                                  |
 |                                       |                                                                |                                                                                      |
+| CAPTCHA_SERVICE_URL                   | localhost:50053                                                | gRPC address of captcha-service, `host:port`                                         |
+|                                       |                                                                |                                                                                      |
 | SECURITY_READ_AUTHORITIES             | manager,employee                                               | Authorities allowed to read attributes, authorities and users                        |
 | SECURITY_WRITE_AUTHORITIES            | admin                                                          | Authorities allowed to read and change them                                          |
 | SECURITY_DEFAULT_USERNAME             | simple@auth.org                                                | Email of the user created in an empty database                                       |
@@ -257,7 +260,6 @@ All variables are required unless marked optional.
 | CORS_ALLOW_CREDENTIALS                | true                                                           | Whether credentials are allowed in CORS                                              |
 | CORS_MAX_AGE                          | 12                                                             | Max age (in hours) for CORS preflight response caching                               |
 |                                       |                                                                |                                                                                      |
-| APP_CAPTCHA_SERVICE_URL               | localhost:50053                                                | gRPC address of captcha-service, `host:port`                                         |
 | APP_CONFIRMATION_WEB_URL              | http://localhost:3000                                          | Web application that opens the links from mails                                      |
 | APP_CONFIRMATION_PATH                 | /confirm?token=                                                | Path in that application, the token is appended to it                                |
 | APP_SIGN_UP_MAIL_CONFIRMATION         | true                                                           | Enables sign-up confirmation mails                                                   |

@@ -30,7 +30,7 @@ func Run(config *cfg.ServerConfig, dependencies Dependencies) {
 
 		// Connects on the first call, so captcha-service may start later.
 		captchaConnection, err := grpc.NewClient(
-			config.AppConfig.CaptchaServiceUrl,
+			config.CaptchaConfig.ServiceUrl,
 			grpc.WithTransportCredentials(insecure.NewCredentials()),
 		)
 		if err != nil {
