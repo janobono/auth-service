@@ -8,42 +8,49 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/janobono/auth-service/internal/config"
+	"github.com/janobono/auth-service/internal/client"
+	cfg "github.com/janobono/auth-service/internal/config"
 	"github.com/janobono/auth-service/internal/db"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
-type Server struct {
-	config      *config.ServerConfig
-	initializer Initializer
-}
-
-func NewServer(config *config.ServerConfig, initializer Initializer) *Server {
-	initSlog(config)
-	if initializer == nil {
-		initializer = NewInitializer()
+func Run(config *cfg.ServerConfig, dependencies Dependencies) {
+	if config == nil {
+		config = cfg.InitConfig()
 	}
-	return &Server{config, initializer}
-}
 
-func (s *Server) Start() {
+	initSlog(config)
+
+	if dependencies == nil {
+		dataSource := db.NewDataSource(config.DbConfig)
+		defer dataSource.Close()
+
+		initDefaultCredentials(config, dataSource)
+
+		// Connects on the first call, so captcha-service may start later.
+		captchaConnection, err := grpc.NewClient(
+			config.AppConfig.CaptchaServiceUrl,
+			grpc.WithTransportCredentials(insecure.NewCredentials()),
+		)
+		if err != nil {
+			slog.Error("Failed to create captcha-service client", "error", err)
+			panic(err)
+		}
+		defer captchaConnection.Close()
+
+		dependencies = NewDependencies(
+			config,
+			dataSource,
+			client.NewCaptchaClient(captchaConnection),
+			client.NewMailClient(config.MailConfig),
+		)
+	}
+
 	slog.Info("Starting server...")
 
-	dataSource := db.NewDataSource(s.config.DbConfig)
-	defer dataSource.Close()
-
-	initDefaultCredentials(s.config, dataSource)
-
-	repositories := s.initializer.Repositories(dataSource)
-
-	utils := s.initializer.Utils(s.config)
-
-	clients := s.initializer.Clients(s.config)
-	defer clients.CaptchaClient.Close()
-
-	services := s.initializer.Services(s.config, repositories, utils, clients)
-
-	grpcServer := NewGrpcServer(s.config, services).Start()
-	httpServer := NewHttpServer(s.config, services).Start()
+	grpcServer := NewGrpcServer(dependencies).Start()
+	httpServer := NewHttpServer(dependencies).Start()
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)

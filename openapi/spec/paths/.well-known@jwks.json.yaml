@@ -1,0 +1,18 @@
+get:
+  summary: "Get public keys"
+  description: "Returns the active public keys that verify the tokens. Access: Public, no token needed."
+  security: []
+  operationId: getJwks
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/jwk.yaml#/JWKS'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - jwks

@@ -1,0 +1,23 @@
+post:
+  summary: "Refresh the access token"
+  description: "Issues a new access token for a valid refresh token. Access: Public, no token needed."
+  security: []
+  operationId: refresh
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/refresh.yaml#/Refresh'
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/authentication-response.yaml#/AuthenticationResponse'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - auth

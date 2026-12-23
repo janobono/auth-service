@@ -1,0 +1,17 @@
+get:
+  summary: "Get the signed-in user"
+  description: "Returns the user the access token belongs to. Access: Any signed-in user."
+  operationId: getUserDetail
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/user.yaml#/UserDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - auth

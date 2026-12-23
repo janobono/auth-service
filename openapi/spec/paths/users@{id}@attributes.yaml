@@ -1,0 +1,30 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+patch:
+  summary: "Set user attributes"
+  description: "Replaces the attributes of a user other than oneself. Access: Write authority."
+  operationId: setAttributes
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/user.yaml#/UserAttributesData'
+    required: true
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/user.yaml#/UserDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - user

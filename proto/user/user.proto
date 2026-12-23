@@ -1,0 +1,58 @@
+
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+package user;
+
+service UserService {
+  rpc SearchUsers (SearchUsersRequest) returns (SearchUsersResponse) {}
+  rpc GetUser (GetUserRequest) returns (GetUserResponse) {}
+}
+
+message PageData {
+  int32 page = 1;
+  int32 size = 2;
+  string sort = 3;
+}
+
+message SearchUsersRequest {
+  PageData page = 1;
+  string search_field = 2;
+  string email = 3;
+  repeated string attribute_keys = 4;
+}
+
+message PageDetail {
+  int32 page = 1;
+  int32 size = 2;
+  string sort = 3;
+  int32 total_pages = 4;
+  int64 total_elements = 5;
+  bool first = 6;
+  bool last = 7;
+  bool empty = 8;
+}
+
+message UserDetail {
+  string id = 1;
+  string email = 2;
+  google.protobuf.Timestamp created_at = 3;
+  bool confirmed = 4;
+  bool enabled = 5;
+  repeated string authorities = 6;
+  map<string, string> attributes = 7;
+}
+
+message SearchUsersResponse {
+  PageDetail page = 1;
+  repeated UserDetail data = 2;
+}
+
+message GetUserRequest {
+    string id = 1;
+}
+
+message GetUserResponse {
+    UserDetail data = 1;
+}

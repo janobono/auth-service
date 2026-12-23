@@ -1,0 +1,23 @@
+post:
+  summary: "Change own attributes"
+  description: "Changes the attributes of the signed-in user and returns new tokens. Needs a captcha. Access: Any signed-in user."
+  operationId: changeUserAttributes
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/change-user-attributes.yaml#/ChangeUserAttributes'
+    required: true
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/authentication-response.yaml#/AuthenticationResponse'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - auth

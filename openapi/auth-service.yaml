@@ -1,0 +1,1221 @@
+openapi: 3.1.1
+info:
+  title: Auth Service
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Local service
+security:
+  - bearerAuth: []
+paths:
+  /attributes:
+    get:
+      summary: List attributes
+      description: 'Returns a page of user attribute definitions, optionally filtered by key. Access: Read or write authority.'
+      operationId: getAttributes
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            default: 0
+            type: integer
+        - name: size
+          in: query
+          required: false
+          schema:
+            default: 20
+            type: integer
+        - name: sort
+          in: query
+          required: false
+          schema:
+            default: key ASC
+            type: string
+        - name: searchField
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributePage'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - attribute
+    post:
+      summary: Add an attribute
+      description: 'Creates a user attribute definition. The key must be unique. Access: Write authority.'
+      operationId: addAttribute
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeData'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeDetail'
+          description: Created
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - attribute
+  /attributes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      summary: Delete an attribute
+      description: 'Deletes the definition together with its values on all users. Access: Write authority.'
+      operationId: deleteAttribute
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - attribute
+    get:
+      summary: Get an attribute
+      description: 'Returns one attribute definition. Access: Read or write authority.'
+      operationId: getAttribute
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - attribute
+    put:
+      summary: Update an attribute
+      description: 'Replaces the attribute definition. Access: Write authority.'
+      operationId: setAttribute
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - attribute
+  /auth/change-email:
+    post:
+      summary: Change own email
+      description: 'Changes the email of the signed-in user and returns new tokens. Needs the password and a captcha. Access: Any signed-in user.'
+      operationId: changeEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeEmail'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/change-password:
+    post:
+      summary: Change own password
+      description: 'Changes the password of the signed-in user and returns new tokens. Needs the old password and a captcha. Access: Any signed-in user.'
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/change-user-attributes:
+    post:
+      summary: Change own attributes
+      description: 'Changes the attributes of the signed-in user and returns new tokens. Needs a captcha. Access: Any signed-in user.'
+      operationId: changeUserAttributes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeUserAttributes'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/confirm:
+    post:
+      summary: Confirm a mailed token
+      description: 'Confirms a sign-up or a password reset with the token from the mail and returns tokens. Access: Public, no token needed.'
+      security: []
+      operationId: confirm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirmation'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/refresh:
+    post:
+      summary: Refresh the access token
+      description: 'Issues a new access token for a valid refresh token. Access: Public, no token needed.'
+      security: []
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/resend-confirmation:
+    post:
+      summary: Resend the confirmation mail
+      description: 'Sends the sign-up confirmation mail again. Needs a captcha. Access: Public, no token needed.'
+      security: []
+      operationId: resendConfirmation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendConfirmation'
+        required: true
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/reset-password:
+    post:
+      summary: Reset a forgotten password
+      description: 'Mails a generated password, which becomes valid once confirmed. Needs a captcha. Access: Public, no token needed.'
+      security: []
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+        required: true
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/sign-in:
+    post:
+      summary: Sign in
+      description: 'Returns tokens for a valid email and password. Access: Public, no token needed.'
+      security: []
+      operationId: signIn
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/sign-up:
+    post:
+      summary: Sign up
+      description: 'Creates an account, sends the confirmation mail and returns tokens. Needs a captcha. Access: Public, no token needed.'
+      security: []
+      operationId: signUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: Created
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /auth/user-detail:
+    get:
+      summary: Get the signed-in user
+      description: 'Returns the user the access token belongs to. Access: Any signed-in user.'
+      operationId: getUserDetail
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - auth
+  /authorities:
+    get:
+      summary: List authorities
+      description: 'Returns a page of authorities, optionally filtered by name. Access: Read or write authority.'
+      operationId: getAuthorities
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            default: 0
+            type: integer
+        - name: size
+          in: query
+          required: false
+          schema:
+            default: 20
+            type: integer
+        - name: sort
+          in: query
+          required: false
+          schema:
+            default: authority ASC
+            type: string
+        - name: searchField
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorityPage'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - authority
+    post:
+      summary: Add an authority
+      description: 'Creates an authority. The name must be unique. Access: Write authority.'
+      operationId: addAuthority
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorityData'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorityDetail'
+          description: Created
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - authority
+  /authorities/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      summary: Delete an authority
+      description: 'Deletes the authority and removes it from all users. Access: Write authority.'
+      operationId: deleteAuthority
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - authority
+    get:
+      summary: Get an authority
+      description: 'Returns one authority. Access: Read or write authority.'
+      operationId: getAuthority
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorityDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - authority
+    put:
+      summary: Update an authority
+      description: 'Renames the authority. Access: Write authority.'
+      operationId: setAuthority
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorityData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorityDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - authority
+  /livez:
+    get:
+      summary: Liveness probe
+      description: 'Returns `UP` while the process runs. Access: Public, no token needed.'
+      security: []
+      operationId: livez
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - health
+  /readyz:
+    get:
+      summary: Readiness probe
+      description: 'Returns `READY` when the service can serve requests. Access: Public, no token needed.'
+      security: []
+      operationId: readyz
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - health
+  /users:
+    get:
+      summary: List users
+      description: 'Returns a page of users, optionally filtered by email, or by email and attribute values. Access: Read or write authority.'
+      operationId: getUsers
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            default: 0
+            type: integer
+        - name: size
+          in: query
+          required: false
+          schema:
+            default: 20
+            type: integer
+        - name: sort
+          in: query
+          required: false
+          schema:
+            default: email ASC
+            type: string
+        - required: false
+          in: query
+          name: searchField
+          schema:
+            type: string
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: attributes
+          in: query
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+    post:
+      summary: Add a user
+      description: 'Creates a user with a generated password. The email must be unique. Access: Write authority.'
+      operationId: addUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserData'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: Created
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      summary: Delete a user
+      description: 'Deletes a user. The own account cannot be deleted. Access: Write authority.'
+      operationId: deleteUser
+      responses:
+        '200':
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+    get:
+      summary: Get a user
+      description: 'Returns one user. Access: Read or write authority.'
+      operationId: getUser
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}/attributes:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      summary: Set user attributes
+      description: 'Replaces the attributes of a user other than oneself. Access: Write authority.'
+      operationId: setAttributes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAttributesData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}/authorities:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      summary: Set user authorities
+      description: 'Replaces the authorities of a user other than oneself. Access: Write authority.'
+      operationId: setAuthorities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAuthoritiesData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}/confirm:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      summary: Set the confirmed flag
+      description: 'Marks a user other than oneself as confirmed or not. Access: Write authority.'
+      operationId: setConfirmed
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BooleanValue'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}/email:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      summary: Set user email
+      description: 'Changes the email of a user other than oneself. Access: Write authority.'
+      operationId: setEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserEmailData'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /users/{id}/enable:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      summary: Set the enabled flag
+      description: 'Enables or disables a user other than oneself. A disabled user loses access immediately. Access: Write authority.'
+      operationId: setEnabled
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BooleanValue'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - user
+  /.well-known/jwks.json:
+    get:
+      summary: Get public keys
+      description: 'Returns the active public keys that verify the tokens. Access: Public, no token needed.'
+      security: []
+      operationId: getJwks
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWKS'
+          description: OK
+        4XX:
+          $ref: '#/components/responses/client-error'
+        5XX:
+          $ref: '#/components/responses/server-error'
+      tags:
+        - jwks
+components:
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
+  schemas:
+    Page:
+      type: object
+      properties:
+        totalElements:
+          format: int64
+          type: integer
+        totalPages:
+          format: int32
+          type: integer
+        page:
+          format: int32
+          type: integer
+        size:
+          format: int32
+          type: integer
+        sort:
+          type: string
+    AttributeDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        required:
+          type: boolean
+        hidden:
+          type: boolean
+    AttributePage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            content:
+              items:
+                $ref: '#/components/schemas/AttributeDetail'
+              type: array
+    ErrorCode:
+      description: |
+        Machine-readable error code:
+        - `UNKNOWN`: unexpected server error (5XX).
+        - `UNAUTHORIZED`: missing, invalid or expired access token (401).
+        - `FORBIDDEN`: the user lacks the required authority (403).
+        - `NOT_FOUND`: resource not found (404).
+        - `INVALID_BODY`: the body is not valid JSON for the endpoint (400).
+        - `INVALID_FIELD`: a field is missing, blank or malformed (400), or its value is already used (409).
+        - `INVALID_CAPTCHA`: the captcha text does not match its token (400).
+        - `INVALID_CREDENTIALS`: wrong password (403).
+        - `INVALID_TOKEN`: invalid or expired refresh or confirmation token (400).
+        - `USER_NOT_ENABLED`: the account is disabled (403).
+        - `USER_NOT_CONFIRMED`: the account is not confirmed (403).
+        - `EMAIL_ALREADY_EXISTS`: the email is used by another account (400 or 409).
+        - `CANNOT_MANAGE_OWN_ACCOUNT`: administration of the own account (400).
+        - `REQUIRED_ATTRIBUTE`: a required user attribute is missing (400).
+      type: string
+      enum:
+        - UNKNOWN
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - NOT_FOUND
+        - INVALID_BODY
+        - INVALID_FIELD
+        - INVALID_CAPTCHA
+        - INVALID_CREDENTIALS
+        - INVALID_TOKEN
+        - USER_NOT_ENABLED
+        - USER_NOT_CONFIRMED
+        - EMAIL_ALREADY_EXISTS
+        - CANNOT_MANAGE_OWN_ACCOUNT
+        - REQUIRED_ATTRIBUTE
+      example: INVALID_FIELD
+    ErrorMessage:
+      description: Error body of every 4XX and 5XX response.
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+        timestamp:
+          format: date-time
+          type: string
+    AttributeData:
+      type: object
+      required:
+        - key
+        - required
+        - hidden
+      properties:
+        key:
+          type: string
+        required:
+          type: boolean
+        hidden:
+          type: boolean
+    ChangeEmail:
+      type: object
+      required:
+        - captchaText
+        - captchaToken
+        - email
+        - password
+      properties:
+        email:
+          format: email
+          type: string
+        password:
+          type: string
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    AuthenticationResponse:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+        accessToken:
+          type: string
+    ChangePassword:
+      type: object
+      required:
+        - captchaText
+        - captchaToken
+        - newPassword
+        - oldPassword
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    AttributeValueData:
+      type: object
+      required:
+        - key
+        - value
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+    ChangeUserAttributes:
+      type: object
+      required:
+        - attributes
+        - captchaText
+        - captchaToken
+      properties:
+        attributes:
+          items:
+            $ref: '#/components/schemas/AttributeValueData'
+          type: array
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    Confirmation:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+    Refresh:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+    ResendConfirmation:
+      type: object
+      required:
+        - captchaText
+        - captchaToken
+        - email
+      properties:
+        email:
+          format: email
+          type: string
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    ResetPassword:
+      type: object
+      required:
+        - captchaText
+        - captchaToken
+        - email
+      properties:
+        email:
+          format: email
+          type: string
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    SignIn:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          format: email
+          type: string
+        password:
+          type: string
+    SignUp:
+      type: object
+      required:
+        - attributes
+        - captchaText
+        - captchaToken
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        attributes:
+          items:
+            $ref: '#/components/schemas/AttributeValueData'
+          type: array
+        captchaText:
+          type: string
+        captchaToken:
+          type: string
+    AttributeValueDetail:
+      type: object
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+    AuthorityDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authority:
+          type: string
+    UserDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+        confirmed:
+          type: boolean
+        enabled:
+          type: boolean
+        attributes:
+          items:
+            $ref: '#/components/schemas/AttributeValueDetail'
+          type: array
+        authorities:
+          items:
+            $ref: '#/components/schemas/AuthorityDetail'
+          type: array
+    AuthorityPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            content:
+              items:
+                $ref: '#/components/schemas/AuthorityDetail'
+              type: array
+    AuthorityData:
+      type: object
+      required:
+        - authority
+      properties:
+        authority:
+          type: string
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+    UserPage:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          properties:
+            content:
+              items:
+                $ref: '#/components/schemas/UserDetail'
+              type: array
+    UserData:
+      type: object
+      required:
+        - email
+        - confirmed
+        - enabled
+      properties:
+        email:
+          type: string
+          format: email
+        confirmed:
+          type: boolean
+        enabled:
+          type: boolean
+    UserAttributesData:
+      type: object
+      required:
+        - attributes
+      properties:
+        attributes:
+          items:
+            $ref: '#/components/schemas/AttributeValueData'
+          type: array
+    UserAuthoritiesData:
+      type: object
+      required:
+        - authorities
+      properties:
+        authorities:
+          items:
+            type: string
+          type: array
+    BooleanValue:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          type: boolean
+    UserEmailData:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+    JWK:
+      type: object
+      required:
+        - kty
+        - kid
+        - use
+        - alg
+        - 'n'
+        - e
+      properties:
+        kty:
+          type: string
+        kid:
+          type: string
+        use:
+          type: string
+        alg:
+          type: string
+        'n':
+          type: string
+        e:
+          type: string
+    JWKS:
+      type: object
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/JWK'
+  responses:
+    client-error:
+      description: Client error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+    server-error:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'

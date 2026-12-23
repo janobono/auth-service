@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -13,7 +14,6 @@ import (
 	"github.com/janobono/auth-service/generated/sqlc"
 	"github.com/janobono/auth-service/internal/config"
 
-	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 )
@@ -83,7 +83,7 @@ func (ds *DataSource) Close() {
 	ds.Pool.Close()
 }
 
-func (ds *DataSource) ExecTx(ctx context.Context, fn func(*sqlc.Queries) (interface{}, error)) (interface{}, error) {
+func (ds *DataSource) ExecTx(ctx context.Context, fn func(*sqlc.Queries) (any, error)) (any, error) {
 	tx, err := ds.Pool.BeginTx(ctx, pgx.TxOptions{
 		IsoLevel:   pgx.ReadCommitted,
 		AccessMode: pgx.ReadWrite,

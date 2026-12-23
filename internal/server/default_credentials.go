@@ -4,22 +4,23 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/janobono/auth-service/generated/sqlc"
+	"github.com/janobono/auth-service/internal/common"
 	"github.com/janobono/auth-service/internal/config"
 	"github.com/janobono/auth-service/internal/db"
-
-	janobonodb "github.com/janobono/go-util/db"
 )
 
 func initDefaultCredentials(config *config.ServerConfig, dataSource *db.DataSource) {
 	slog.Info("Initializing default credentials")
 
-	defaultAuthorities := initDefaultAuthorities(dataSource, append(
+	defaultAuthorities := initDefaultAuthorities(dataSource, common.Deduplicate(slices.Concat(
 		config.SecurityConfig.ReadAuthorities,
-		config.SecurityConfig.WriteAuthorities...,
-	))
+		config.SecurityConfig.WriteAuthorities,
+	)))
 
 	count, err := dataSource.Queries.CountAllUsers(context.Background())
 	if err != nil {
@@ -40,8 +41,8 @@ func initDefaultCredentials(config *config.ServerConfig, dataSource *db.DataSour
 
 	if errors.Is(err, pgx.ErrNoRows) {
 		newUser, err := dataSource.Queries.AddUser(context.Background(), sqlc.AddUserParams{
-			ID:        janobonodb.NewUUID(),
-			CreatedAt: janobonodb.NowUTC(),
+			ID:        common.NewUUID(),
+			CreatedAt: common.TimestampUTC(time.Now()),
 			Email:     config.SecurityConfig.DefaultUsername,
 			Password:  config.SecurityConfig.DefaultPassword,
 			Confirmed: true,
@@ -85,7 +86,7 @@ func initDefaultAuthorities(dataSource *db.DataSource, defaultAuthorities []stri
 
 		if errors.Is(err, pgx.ErrNoRows) {
 			newAuthority, err := dataSource.Queries.AddAuthority(context.Background(), sqlc.AddAuthorityParams{
-				ID:        janobonodb.NewUUID(),
+				ID:        common.NewUUID(),
 				Authority: authority,
 			})
 			if err != nil {

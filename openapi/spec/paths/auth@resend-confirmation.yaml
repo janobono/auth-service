@@ -1,0 +1,20 @@
+post:
+  summary: "Resend the confirmation mail"
+  description: "Sends the sign-up confirmation mail again. Needs a captcha. Access: Public, no token needed."
+  security: []
+  operationId: resendConfirmation
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/resend-confirmation.yaml#/ResendConfirmation'
+    required: true
+  responses:
+    "200":
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - auth

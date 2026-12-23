@@ -1,0 +1,45 @@
+ErrorCode:
+  description: |
+    Machine-readable error code:
+    - `UNKNOWN`: unexpected server error (5XX).
+    - `UNAUTHORIZED`: missing, invalid or expired access token (401).
+    - `FORBIDDEN`: the user lacks the required authority (403).
+    - `NOT_FOUND`: resource not found (404).
+    - `INVALID_BODY`: the body is not valid JSON for the endpoint (400).
+    - `INVALID_FIELD`: a field is missing, blank or malformed (400), or its value is already used (409).
+    - `INVALID_CAPTCHA`: the captcha text does not match its token (400).
+    - `INVALID_CREDENTIALS`: wrong password (403).
+    - `INVALID_TOKEN`: invalid or expired refresh or confirmation token (400).
+    - `USER_NOT_ENABLED`: the account is disabled (403).
+    - `USER_NOT_CONFIRMED`: the account is not confirmed (403).
+    - `EMAIL_ALREADY_EXISTS`: the email is used by another account (400 or 409).
+    - `CANNOT_MANAGE_OWN_ACCOUNT`: administration of the own account (400).
+    - `REQUIRED_ATTRIBUTE`: a required user attribute is missing (400).
+  type: string
+  enum:
+    - UNKNOWN
+    - UNAUTHORIZED
+    - FORBIDDEN
+    - NOT_FOUND
+    - INVALID_BODY
+    - INVALID_FIELD
+    - INVALID_CAPTCHA
+    - INVALID_CREDENTIALS
+    - INVALID_TOKEN
+    - USER_NOT_ENABLED
+    - USER_NOT_CONFIRMED
+    - EMAIL_ALREADY_EXISTS
+    - CANNOT_MANAGE_OWN_ACCOUNT
+    - REQUIRED_ATTRIBUTE
+  example: INVALID_FIELD
+ErrorMessage:
+  description: Error body of every 4XX and 5XX response.
+  type: object
+  properties:
+    code:
+      $ref: '#/ErrorCode'
+    message:
+      type: string
+    timestamp:
+      format: date-time
+      type: string

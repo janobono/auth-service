@@ -4,47 +4,32 @@ import (
 	"log/slog"
 	"net"
 
-	"github.com/janobono/auth-service/generated/proto"
-	"github.com/janobono/auth-service/internal/config"
-	"github.com/janobono/auth-service/internal/server/impl"
-	"github.com/janobono/go-util/security"
+	"github.com/janobono/auth-service/generated/proto/auth"
+	"github.com/janobono/auth-service/generated/proto/user"
 	"google.golang.org/grpc"
 )
 
 type GrpcServer struct {
-	config   *config.ServerConfig
-	services *Services
+	dependencies Dependencies
 }
 
-func NewGrpcServer(config *config.ServerConfig, services *Services) *GrpcServer {
-	return &GrpcServer{config, services}
+func NewGrpcServer(dependencies Dependencies) *GrpcServer {
+	return &GrpcServer{dependencies}
 }
 
 func (s *GrpcServer) Start() *grpc.Server {
 	slog.Info("Starting gRPC server...")
 
-	lis, err := net.Listen("tcp", s.config.GRPCAddress)
+	lis, err := net.Listen("tcp", s.dependencies.ServerConfig().GRPCAddress)
 	if err != nil {
 		slog.Error("Failed to listen", "error", err)
 		panic(err)
 	}
 
-	grpcTokenInterceptor := security.NewGrpcTokenInterceptor(impl.NewUserDetailDecoder(s.services.JwtService, s.services.UserService)).InterceptToken(
-		[]security.GrpcSecuredMethod{
-			{
-				Method:      proto.User_SearchUsers_FullMethodName,
-				Authorities: append(s.config.SecurityConfig.ReadAuthorities, s.config.SecurityConfig.WriteAuthorities...),
-			},
-			{
-				Method:      proto.User_GetUser_FullMethodName,
-				Authorities: append(s.config.SecurityConfig.ReadAuthorities, s.config.SecurityConfig.WriteAuthorities...),
-			},
-		})
+	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(grpcSecurityInterceptor(s.dependencies)))
 
-	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(grpcTokenInterceptor))
-
-	proto.RegisterAuthServer(grpcServer, impl.NewAuthServer(s.services.AuthService))
-	proto.RegisterUserServer(grpcServer, impl.NewUserServer(s.services.UserService))
+	auth.RegisterAuthServiceServer(grpcServer, NewAuthServer(s.dependencies))
+	user.RegisterUserServiceServer(grpcServer, NewUserServer(s.dependencies))
 
 	go func() {
 		if err := grpcServer.Serve(lis); err != nil {
@@ -53,6 +38,6 @@ func (s *GrpcServer) Start() *grpc.Server {
 		}
 	}()
 
-	slog.Info("gRPC server started", "port", s.config.GRPCAddress)
+	slog.Info("gRPC server started", "port", s.dependencies.ServerConfig().GRPCAddress)
 	return grpcServer
 }

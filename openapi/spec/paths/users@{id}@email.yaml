@@ -1,0 +1,30 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+patch:
+  summary: "Set user email"
+  description: "Changes the email of a user other than oneself. Access: Write authority."
+  operationId: setEmail
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/user.yaml#/UserEmailData'
+    required: true
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/user.yaml#/UserDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - user

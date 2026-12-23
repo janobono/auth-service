@@ -1,0 +1,37 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+delete:
+  summary: "Delete a user"
+  description: "Deletes a user. The own account cannot be deleted. Access: Write authority."
+  operationId: deleteUser
+  responses:
+    "200":
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - user
+get:
+  summary: "Get a user"
+  description: "Returns one user. Access: Read or write authority."
+  operationId: getUser
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/user.yaml#/UserDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - user

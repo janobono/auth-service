@@ -2,12 +2,8 @@ package repository
 
 import (
 	"crypto/rsa"
-	"crypto/x509"
-	"encoding/pem"
-	"fmt"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/janobono/auth-service/generated/sqlc"
 )
@@ -44,11 +40,6 @@ type Jwk struct {
 	Active     bool
 	CreatedAt  time.Time
 	ExpiresAt  time.Time
-}
-
-type JwkData struct {
-	Use        string
-	Expiration time.Duration
 }
 
 type SearchAttributesCriteria struct {
@@ -96,43 +87,6 @@ type UserAttribute struct {
 	Value     string
 }
 
-func encodePrivateKey(privateKey *rsa.PrivateKey) []byte {
-	privateDER := x509.MarshalPKCS1PrivateKey(privateKey)
-	block := &pem.Block{
-		Type:  "RSA PRIVATE KEY",
-		Bytes: privateDER,
-	}
-	return pem.EncodeToMemory(block)
-}
-
-func encodePublicKey(publicKey *rsa.PublicKey) ([]byte, error) {
-	publicDER, err := x509.MarshalPKIXPublicKey(publicKey)
-	if err != nil {
-		return nil, err
-	}
-	block := &pem.Block{
-		Type:  "PUBLIC KEY",
-		Bytes: publicDER,
-	}
-	return pem.EncodeToMemory(block), nil
-}
-
-func parsePrivate(jwk *sqlc.Jwk) (*rsa.PrivateKey, error) {
-	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM(jwk.PrivateKey)
-	if err != nil {
-		return nil, fmt.Errorf("invalid private key: %w", err)
-	}
-	return privateKey, nil
-}
-
-func parsePublicKey(jwk *sqlc.Jwk) (*rsa.PublicKey, error) {
-	publicKey, err := jwt.ParseRSAPublicKeyFromPEM(jwk.PublicKey)
-	if err != nil {
-		return nil, fmt.Errorf("invalid public key: %w", err)
-	}
-	return publicKey, nil
-}
-
 func toAttribute(attribute *sqlc.Attribute) *Attribute {
 	return &Attribute{
 		ID:       attribute.ID,
@@ -147,32 +101,6 @@ func toAuthority(authority *sqlc.Authority) *Authority {
 		ID:        authority.ID,
 		Authority: authority.Authority,
 	}
-}
-
-func toJwk(jwk *sqlc.Jwk) (*Jwk, error) {
-	privateKey, err := parsePrivate(jwk)
-
-	if err != nil {
-		return nil, err
-	}
-
-	publicKey, err := parsePublicKey(jwk)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return &Jwk{
-		ID:         jwk.ID,
-		Kty:        jwk.Kty,
-		Use:        jwk.Use,
-		Alg:        jwk.Alg,
-		PublicKey:  publicKey,
-		PrivateKey: privateKey,
-		Active:     jwk.Active,
-		CreatedAt:  jwk.CreatedAt.Time,
-		ExpiresAt:  jwk.ExpiresAt.Time,
-	}, nil
 }
 
 func toUser(user *sqlc.User) *User {

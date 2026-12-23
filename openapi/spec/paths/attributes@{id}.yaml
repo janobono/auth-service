@@ -1,0 +1,60 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+delete:
+  summary: "Delete an attribute"
+  description: "Deletes the definition together with its values on all users. Access: Write authority."
+  operationId: deleteAttribute
+  responses:
+    "200":
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - attribute
+get:
+  summary: "Get an attribute"
+  description: "Returns one attribute definition. Access: Read or write authority."
+  operationId: getAttribute
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/attribute.yaml#/AttributeDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - attribute
+put:
+  summary: "Update an attribute"
+  description: "Replaces the attribute definition. Access: Write authority."
+  operationId: setAttribute
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/attribute.yaml#/AttributeData'
+    required: true
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/attribute.yaml#/AttributeDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - attribute

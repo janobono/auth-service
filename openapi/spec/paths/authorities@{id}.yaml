@@ -1,0 +1,60 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+delete:
+  summary: "Delete an authority"
+  description: "Deletes the authority and removes it from all users. Access: Write authority."
+  operationId: deleteAuthority
+  responses:
+    "200":
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - authority
+get:
+  summary: "Get an authority"
+  description: "Returns one authority. Access: Read or write authority."
+  operationId: getAuthority
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/authority.yaml#/AuthorityDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - authority
+put:
+  summary: "Update an authority"
+  description: "Renames the authority. Access: Write authority."
+  operationId: setAuthority
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: '../components/schemas/authority.yaml#/AuthorityData'
+    required: true
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/authority.yaml#/AuthorityDetail'
+      description: OK
+    "4XX":
+      $ref: '../components/responses/client-error.yaml'
+    "5XX":
+      $ref: '../components/responses/server-error.yaml'
+  tags:
+    - authority

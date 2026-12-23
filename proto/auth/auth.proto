@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+package auth;
+
+service AuthService {
+  rpc GetUser (GetUserRequest) returns (GetUserResponse) {}
+  rpc Refresh (RefreshRequest) returns (RefreshResponse) {}
+  rpc SignIn (SignInRequest) returns (SignInResponse) {}
+}
+
+message GetUserRequest {}
+
+message GetUserResponse {
+  string id = 1;
+  string email = 2;
+  google.protobuf.Timestamp created_at = 3;
+  bool confirmed = 4;
+  bool enabled = 5;
+  repeated string authorities = 6;
+  map<string, string> attributes = 7;
+}
+
+message RefreshRequest {
+    string refresh_token = 1;
+}
+
+message RefreshResponse {
+  string refresh_token = 1;
+  string access_token = 2;
+}
+
+message SignInRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message SignInResponse {
+  string refresh_token = 1;
+  string access_token = 2;
+}
